@@ -160,6 +160,12 @@ def generate_configs(trial_dir):
     config_dplus_mb = copy.deepcopy(config_ds_mb)
     config_dplus_mb["rawyields"]["histoname"] = "h_raw_yields_dplus_0_100"
     config_dplus_mb["efficiencies"]["histonames"] = {"prompt": "eff_DplusPrompt_cent_0_100", "nonprompt": "eff_DplusNonPrompt_cent_0_100"}
+    config_dplus_mb["central_efficiency"]["histonames"] = [
+        {kind: name.replace(f"eff_DsPrompt", f"eff_DplusPrompt")
+                   .replace(f"eff_DsNonPrompt", f"eff_DplusNonPrompt")
+         for kind, name in names.items()}
+        for names in cutvar_config["central_efficiency"]["histonames"]
+    ]
     config_dplus_mb["output"]["directory"] = dplus_frac_out_dir
     config_dplus_mb["output"]["file"] = "CutVarDplus_pp13TeV_MB.root"
 
