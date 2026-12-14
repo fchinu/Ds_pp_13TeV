@@ -168,6 +168,7 @@ class SparseReweighter:
                 pt_axis = self.axes_cfg["axis_ptb_gen"] if is_gen else self.axes_cfg["axis_ptb_reco"]
             cent_axis = self.axes_cfg["axis_cent_gen"] if is_gen else self.axes_cfg["axis_cent_reco"]
             cent_taxis = sparse.GetAxis(cent_axis)
+            pt_taxis = sparse.GetAxis(pt_axis)
 
         def weight_for_current_bin():
             pt_weight, multi_weight = 1., 1.
@@ -175,7 +176,8 @@ class SparseReweighter:
                 cent_val = cent_taxis.GetBinCenter(int(coord[cent_axis]))
                 histo_pt_weight = self._pt_hist_for_cent(particle, origin, cent_val)
                 if histo_pt_weight is not None:
-                    pt_weight = histo_pt_weight.GetBinContent(int(coord[pt_axis]))
+                    pt_val = pt_taxis.GetBinCenter(int(coord[pt_axis]))
+                    pt_weight = histo_pt_weight.GetBinContent(histo_pt_weight.FindBin(pt_val))
             if histo_pv_weight is not None:
                 multi_weight = histo_pv_weight.GetBinContent(int(coord[mult_axis]))
             return multi_weight * pt_weight
