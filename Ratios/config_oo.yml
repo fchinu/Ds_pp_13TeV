@@ -1,0 +1,30 @@
+inputs:
+  files:
+    raw_yields: Projections_RawYields/data/OO/RawYields/mass_fits.root
+    eff: Efficiency/efficiency/OO/efficiency_LHC25j10.root
+    frac_ds: [
+      /home/fchinu/Run3/Ds_OO_5TeV/FD_Fraction/data_driven/OO_050/Fractions/Ds/CutVarDs_pp13TeV_0_20.root,
+      /home/fchinu/Run3/Ds_OO_5TeV/FD_Fraction/data_driven/OO_050/Fractions/Ds/CutVarDs_pp13TeV_20_50.root,
+      /home/fchinu/Run3/Ds_OO_5TeV/FD_Fraction/data_driven/OO_5090/Fractions/Ds/CutVarDs_pp13TeV_50_90.root
+    ]
+    frac_dp: [
+      /home/fchinu/Run3/Ds_OO_5TeV/FD_Fraction/data_driven/OO_050/Fractions/Dplus/CutVarDplus_pp13TeV_0_20.root,
+      /home/fchinu/Run3/Ds_OO_5TeV/FD_Fraction/data_driven/OO_050/Fractions/Dplus/CutVarDplus_pp13TeV_20_50.root,
+      /home/fchinu/Run3/Ds_OO_5TeV/FD_Fraction/data_driven/OO_5090/Fractions/Dplus/CutVarDplus_pp13TeV_50_90.root
+    ]
+  histo_names:
+    raw_yields_ds: ["h_raw_yields_ds_0_20", "h_raw_yields_ds_20_50", "h_raw_yields_ds_50_90"]
+    raw_yields_dp: ["h_raw_yields_dplus_0_20", "h_raw_yields_dplus_20_50", "h_raw_yields_dplus_50_90"]
+    eff_ds: ["eff_DsPrompt_cent_0_20", "eff_DsPrompt_cent_20_50", "eff_DsPrompt_cent_50_90"] #not enough MC to do cent dependent, assume to be the same
+    eff_dp: ["eff_DplusPrompt_cent_0_20", "eff_DplusPrompt_cent_20_50", "eff_DplusPrompt_cent_50_90"] #not enough MC to do cent dependent, assume to be the same
+
+centrality:
+  mins: [0, 20, 50]
+  maxs: [20, 50, 90]
+sys_unc_db: Systematics/database_systematics_oo.yml
+
+br:
+  ds_to_phipi_to_kkpi: 0.0225
+  dplus_to_phipi_to_kkpi: 0.00267
+
+output_file: Ratios/ds_over_dplus_ratios_oo_norm.root
