@@ -584,8 +584,8 @@ class EfficiencyCalculator:
                     # Apply weights if requested
                     if self.reweighter is not None:
                         for h_sparse_gen, h_sparse_reco in zip(h_sparses_gen_particles_for_eff, h_sparses_reco_for_eff):
-                            self.reweighter.apply_weights(h_sparse_gen, particle, origin, cent_range[0], cent_range[1], is_gen=True)
-                            self.reweighter.apply_weights(h_sparse_reco, particle, origin, cent_range[0], cent_range[1], is_gen=False)
+                            self.reweighter.apply_weights(h_sparse_gen, particle, origin, cent_range[0], cent_range[1], apply_cent_sel, is_gen=True)
+                            self.reweighter.apply_weights(h_sparse_reco, particle, origin, cent_range[0], cent_range[1], apply_cent_sel, is_gen=False)
 
                 for i_pt, (pt_min, pt_max) in enumerate(zip(self.pt_info.mins, self.pt_info.maxs)):
                     if self.cfg["verbose"]:

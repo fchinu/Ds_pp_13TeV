@@ -150,7 +150,7 @@ class SparseReweighter:
         if self.cfg['pt']['apply']:
             self._load_pt_weights()
 
-    def _apply_weights(self, sparse, particle, origin, cent_min, cent_max, is_gen=True):
+    def _apply_weights(self, sparse, particle, origin, cent_min, cent_max, apply_cent_sel, is_gen=True):
 
         coord = np.array([0] * sparse.GetNdimensions(), dtype=np.int32)
 
@@ -172,7 +172,10 @@ class SparseReweighter:
         def weight_for_current_bin():
             pt_weight, multi_weight = 1., 1.
             if apply_pt:
-                cent_val = cent_taxis.GetBinCenter(int(coord[cent_axis]))
+                if apply_cent_sel:
+                    cent_taxis.GetBinCenter(int(coord[cent_axis]))
+                else:
+                    cent_val = (cent_max + cent_min) / 2
                 histo_pt_weight = self._pt_hist_for_cent(particle, origin, cent_val)
                 if histo_pt_weight is not None:
                     pt_weight = histo_pt_weight.GetBinContent(int(coord[pt_axis]))

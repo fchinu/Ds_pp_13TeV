@@ -1,14 +1,20 @@
 inputs:
   files:
-    raw_yields: ../../pbpb/outputs/rawyields/5090/mass_fits_norm.root
-    eff: ../../pbpb/outputs/efficiency/5090/efficiency_lhc25a5_norm.root
-    frac_ds: [null, null, null, null]
-    frac_dp: [null, null, null, null]
+    raw_yields: /Users/fgrosa/cernbox/run3analysis/dsoverd/pbpb/outputs/rawyields/5090/mass_fits_norm.root
+    eff: /Users/fgrosa/cernbox/run3analysis/dsoverd/pbpb/outputs/efficiency/5090/efficiency_lhc25k4b_norm_ptweights.root
+    frac_ds: [/Users/fgrosa/cernbox/run3analysis/dsoverd/pbpb/outputs/fraction/5090/CutVarDs_pp13TeV_50_60.root,
+              /Users/fgrosa/cernbox/run3analysis/dsoverd/pbpb/outputs/fraction/5090/CutVarDs_pp13TeV_60_70.root,
+              /Users/fgrosa/cernbox/run3analysis/dsoverd/pbpb/outputs/fraction/5090/CutVarDs_pp13TeV_70_80.root,
+              /Users/fgrosa/cernbox/run3analysis/dsoverd/pbpb/outputs/fraction/5090/CutVarDs_pp13TeV_80_90.root]
+    frac_dp: [/Users/fgrosa/cernbox/run3analysis/dsoverd/pbpb/outputs/fraction/5090/CutVarDplus_pp13TeV_50_60.root,
+              /Users/fgrosa/cernbox/run3analysis/dsoverd/pbpb/outputs/fraction/5090/CutVarDplus_pp13TeV_60_70.root,
+              /Users/fgrosa/cernbox/run3analysis/dsoverd/pbpb/outputs/fraction/5090/CutVarDplus_pp13TeV_70_80.root,
+              /Users/fgrosa/cernbox/run3analysis/dsoverd/pbpb/outputs/fraction/5090/CutVarDplus_pp13TeV_80_90.root]
   histo_names:
     raw_yields_ds: ["h_raw_yields_ds_50_60", "h_raw_yields_ds_60_70", "h_raw_yields_ds_70_80", "h_raw_yields_ds_80_90"]
     raw_yields_dp: ["h_raw_yields_dplus_50_60", "h_raw_yields_dplus_60_70", "h_raw_yields_dplus_70_80", "h_raw_yields_dplus_80_90"]
-    eff_ds: ["eff_DsPrompt_cent_0_100", "eff_DsPrompt_cent_0_100", "eff_DsPrompt_cent_0_100", "eff_DsPrompt_cent_0_100"] #not enough MC to do cent dependent, assume to be the same
-    eff_dp: ["eff_DplusPrompt_cent_0_100", "eff_DplusPrompt_cent_0_100", "eff_DplusPrompt_cent_0_100", "eff_DplusPrompt_cent_0_100"] #not enough MC to do cent dependent, assume to be the same
+    eff_ds: ["eff_DsPrompt_cent_50_60", "eff_DsPrompt_cent_60_70", "eff_DsPrompt_cent_70_80", "eff_DsPrompt_cent_80_90"]
+    eff_dp: ["eff_DplusPrompt_cent_50_60", "eff_DplusPrompt_cent_60_70", "eff_DplusPrompt_cent_70_80", "eff_DplusPrompt_cent_80_90"]
 
 centrality:
   mins: [50, 60, 70, 80]
@@ -22,4 +28,4 @@ br:
   ds_to_phipi_to_kkpi: 0.0225
   dplus_to_phipi_to_kkpi: 0.00269
 
-output_file: ../../pbpb/outputs/ratios/5090/ds_over_dplus_ratios_5090_norm.root
+output_file: /Users/fgrosa/cernbox/run3analysis/dsoverd/pbpb/outputs/ratios/5090/ds_over_dplus_ratios_5090_norm_newmc.root

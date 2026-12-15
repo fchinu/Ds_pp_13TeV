@@ -33,6 +33,7 @@ weights:
     ]
   pt:
     apply: True
+    centralitybins: [0, 10, 20] # centrality bins for weights
     file_name: '/home/fchinu/Run3/Ds_Dp_ratio_PbPb/PtWeightsPbPb/ptweights_tamu.root'
     base_hist_name: 
       Ds: 
