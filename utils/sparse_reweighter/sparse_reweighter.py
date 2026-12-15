@@ -174,7 +174,7 @@ class SparseReweighter:
             pt_weight, multi_weight = 1., 1.
             if apply_pt:
                 if apply_cent_sel:
-                    cent_taxis.GetBinCenter(int(coord[cent_axis]))
+                    cent_val = cent_taxis.GetBinCenter(int(coord[cent_axis]))
                 else:
                     cent_val = (cent_max + cent_min) / 2
                 histo_pt_weight = self._pt_hist_for_cent(particle, origin, cent_val)
@@ -206,16 +206,18 @@ class SparseReweighter:
             origin: str,
             cent_min: float,
             cent_max: float,
+            apply_cent_sel: bool,
             is_gen: bool = False):
         """
         Apply the npv/pt weights in place to a single THnSparse
         """
         if self.histos_pv_weights is not None or self.histos_pt_weights is not None:
-            self._apply_weights(sparse, particle, origin, cent_min, cent_max, is_gen=is_gen)
+            self._apply_weights(sparse, particle, origin, cent_min, cent_max, apply_cent_sel, is_gen=is_gen)
 
     def reweight(
             self,
             sparse: ROOT.THnSparse,
+            apply_cent_sel: bool = True,
             is_gen: bool = False,
             particle: str = "Ds",
             origin: str = "Prompt"):
@@ -228,7 +230,7 @@ class SparseReweighter:
 
             # Apply weights if requested
             if self.histos_pv_weights is not None or self.histos_pt_weights is not None:
-                self._apply_weights(h_sparse, particle, origin, cent_range[0], cent_range[1], is_gen=is_gen)
+                self._apply_weights(h_sparse, particle, origin, cent_range[0], cent_range[1], apply_cent_sel, is_gen=is_gen)
             sparses[f"{cent_range[0]}_{cent_range[1]}"] = h_sparse
         return sparses
 
