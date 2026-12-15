@@ -1,0 +1,41 @@
+inputs:
+  files:
+    raw_yields: /home/fchinu/Run3/Ds_pp_13TeV/Projections_RawYields/data/VsMult/FT0M/2023_h1_fix_template_params_sigma/mass_fits.root
+    eff: /home/fchinu/Run3/Ds_pp_13TeV/Efficiency/VsMult/efficiency_LHC24h1.root
+    # mult-differential fractions: all centrality classes are stored in the MB file
+    frac_ds: [
+      /home/fchinu/Run3/Ds_pp_13TeV/FD_Fraction/data_driven/VsMult/mult_differential/2023/ds/doublecb/mix_mb/CutVarDs_pp13TeV_MB.root,
+      /home/fchinu/Run3/Ds_pp_13TeV/FD_Fraction/data_driven/VsMult/mult_differential/2023/ds/doublecb/mix_mb/CutVarDs_pp13TeV_MB.root,
+      /home/fchinu/Run3/Ds_pp_13TeV/FD_Fraction/data_driven/VsMult/mult_differential/2023/ds/doublecb/mix_mb/CutVarDs_pp13TeV_MB.root,
+      /home/fchinu/Run3/Ds_pp_13TeV/FD_Fraction/data_driven/VsMult/mult_differential/2023/ds/doublecb/mix_mb/CutVarDs_pp13TeV_MB.root,
+      /home/fchinu/Run3/Ds_pp_13TeV/FD_Fraction/data_driven/VsMult/mult_differential/2023/ds/doublecb/mix_mb/CutVarDs_pp13TeV_MB.root,
+      /home/fchinu/Run3/Ds_pp_13TeV/FD_Fraction/data_driven/VsMult/mult_differential/2023/ds/doublecb/mix_mb/CutVarDs_pp13TeV_MB.root
+    ]
+    frac_dp: [
+      /home/fchinu/Run3/Ds_pp_13TeV/FD_Fraction/data_driven/VsMult/mult_differential/2023/dplus/doublecb/mix_mb/CutVarDs_pp13TeV_MB.root,
+      /home/fchinu/Run3/Ds_pp_13TeV/FD_Fraction/data_driven/VsMult/mult_differential/2023/dplus/doublecb/mix_mb/CutVarDs_pp13TeV_MB.root,
+      /home/fchinu/Run3/Ds_pp_13TeV/FD_Fraction/data_driven/VsMult/mult_differential/2023/dplus/doublecb/mix_mb/CutVarDs_pp13TeV_MB.root,
+      /home/fchinu/Run3/Ds_pp_13TeV/FD_Fraction/data_driven/VsMult/mult_differential/2023/dplus/doublecb/mix_mb/CutVarDs_pp13TeV_MB.root,
+      /home/fchinu/Run3/Ds_pp_13TeV/FD_Fraction/data_driven/VsMult/mult_differential/2023/dplus/doublecb/mix_mb/CutVarDs_pp13TeV_MB.root,
+      /home/fchinu/Run3/Ds_pp_13TeV/FD_Fraction/data_driven/VsMult/mult_differential/2023/dplus/doublecb/mix_mb/CutVarDs_pp13TeV_MB.root
+    ]
+  histo_names:
+    raw_yields_ds: ["h_raw_yields_ds_0_1", "h_raw_yields_ds_1_10", "h_raw_yields_ds_10_30",
+                    "h_raw_yields_ds_30_50", "h_raw_yields_ds_50_70", "h_raw_yields_ds_70_100"]
+    raw_yields_dp: ["h_raw_yields_dplus_0_1", "h_raw_yields_dplus_1_10", "h_raw_yields_dplus_10_30",
+                    "h_raw_yields_dplus_30_50", "h_raw_yields_dplus_50_70", "h_raw_yields_dplus_70_100"]
+    eff_ds: ["eff_DsPrompt_cent_0_1", "eff_DsPrompt_cent_1_10", "eff_DsPrompt_cent_10_30",
+             "eff_DsPrompt_cent_30_50", "eff_DsPrompt_cent_50_70", "eff_DsPrompt_cent_70_100"]
+    eff_dp: ["eff_DplusPrompt_cent_0_1", "eff_DplusPrompt_cent_1_10", "eff_DplusPrompt_cent_10_30",
+             "eff_DplusPrompt_cent_30_50", "eff_DplusPrompt_cent_50_70", "eff_DplusPrompt_cent_70_100"]
+
+centrality:
+  mins: [0, 1, 10, 30, 50, 70]
+  maxs: [1, 10, 30, 50, 70, 100]
+sys_unc_db: Systematics/database_systematics_pp.yml
+
+br:
+  ds_to_phipi_to_kkpi: 0.0225
+  dplus_to_phipi_to_kkpi: 0.00267
+
+output_file: Ratios/ds_over_dplus_ratios_pp_norm.root

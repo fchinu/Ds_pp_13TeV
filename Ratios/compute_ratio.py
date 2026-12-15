@@ -376,16 +376,18 @@ def get_ratios_vs_cent(h_ratios_vs_pt, h_ratios_pt_int, cent_mins, cent_maxs):
     return histos
 
 
-def get_ratios_vs_dndeta(h_ratios_vs_cent, cent_mins, cent_maxs, mult_values, mult_unc_low, mult_unc_high):
+def get_ratios_vs_dndeta(h_ratios_vs_cent, cent_mins, cent_maxs, db_sys):
     cent_tuple = list(zip(cent_mins, cent_maxs))
     if (0, 100) in cent_tuple:
         idx_zero_hundred = cent_tuple.index((0, 100))
         cent_mins.pop(idx_zero_hundred)
         cent_maxs.pop(idx_zero_hundred)
-        mult_values.pop(idx_zero_hundred)
-        mult_unc_low.pop(idx_zero_hundred)
-        mult_unc_high.pop(idx_zero_hundred)
         h_ratios_vs_cent.pop(idx_zero_hundred)
+    # dN/deta from the database, the uncertainty is stored relative to it
+    mult_values = [db_sys["multiplicity"][f"cent_{cent_min}_{cent_max}"]
+                   for cent_min, cent_max in zip(cent_mins, cent_maxs)]
+    mult_uncs = [db_sys["systematics"][f"cent_{cent_min}_{cent_max}"]["multiplicity"] * mult
+                 for cent_min, cent_max, mult in zip(cent_mins, cent_maxs, mult_values)]
     graphs = []
     for histo in h_ratios_vs_cent:
         y, y_err = [], []
@@ -395,8 +397,8 @@ def get_ratios_vs_dndeta(h_ratios_vs_cent, cent_mins, cent_maxs, mult_values, mu
         x = np.asarray(mult_values, "d")
         y = np.asarray(y, "d")
         y_err = np.asarray(y_err, "d")
-        x_err_low = np.asarray(mult_unc_low, "d")
-        x_err_high = np.asarray(mult_unc_high, "d")
+        x_err_low = np.asarray(mult_uncs, "d")
+        x_err_high = np.asarray(mult_uncs, "d")
         suffix = histo.GetName().split("h_ratio_cent")[-1]
         graphs.append(ROOT.TGraphAsymmErrors(len(x), x, y, x_err_low, x_err_high, y_err, y_err))
         graphs[-1].SetName(f"g_ratio_dndeta{suffix}")
@@ -463,11 +465,9 @@ def evaluate_ratio(config_file_name):
             output_file.cd()
             for h in h_ratios_vs_cent:
                 h.Write()
-            mult_values = config["mult"]["values"]
-            mult_unc_low = config["mult"]["unc_low"]
-            mult_unc_high = config["mult"]["unc_high"]
-            g_ratios_vs_dndeta = get_ratios_vs_dndeta(h_ratios_vs_cent, cent_mins, cent_maxs,
-                                                      mult_values, mult_unc_low, mult_unc_high)
+            with open(config["sys_unc_db"], 'r', encoding="utf8") as file:
+                db_sys = yaml.safe_load(file)
+            g_ratios_vs_dndeta = get_ratios_vs_dndeta(h_ratios_vs_cent, cent_mins, cent_maxs, db_sys)
             for g in g_ratios_vs_dndeta:
                 g.Write()
 
