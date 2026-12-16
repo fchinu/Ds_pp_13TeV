@@ -1,12 +1,12 @@
 inputs:
   cent_0_20: 
-    file: ds_over_dplus_ratios_oo_norm.root
+    file: /Users/fgrosa/cernbox/run3analysis/dsoverd/final_results/ds_over_dplus_ratios_oo.root
     mult_bin: 0
   cent_20_50:
-    file: ds_over_dplus_ratios_oo_norm.root
+    file: /Users/fgrosa/cernbox/run3analysis/dsoverd/final_results/ds_over_dplus_ratios_oo.root
     mult_bin: 1
   cent_50_90: 
-    file: ds_over_dplus_ratios_oo_norm.root
+    file: /Users/fgrosa/cernbox/run3analysis/dsoverd/final_results/ds_over_dplus_ratios_oo.root
     mult_bin: 2
 
 br:

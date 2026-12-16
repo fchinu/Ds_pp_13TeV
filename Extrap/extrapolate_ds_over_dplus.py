@@ -381,8 +381,8 @@ def extapolate(config_file_name):
         # get multiplicity value
         g_ratio_4mult = infile.Get("g_ratio_dndeta_20_40") # 2-4 GeV/c bin always there for sure
         mult_cent = g_ratio_4mult.GetPointX(config["inputs"][cent]["mult_bin"])
-        mult_unc_low = db_sys["systematics"][f"cent_{cent_min}_{cent_max}"]["multiplicity"][0] * mult_cent
-        mult_unc_high = db_sys["systematics"][f"cent_{cent_min}_{cent_max}"]["multiplicity"][1] * mult_cent
+        mult_unc_low = db_sys["systematics"][f"cent_{cent_min}_{cent_max}"]["multiplicity"] * mult_cent
+        mult_unc_high = db_sys["systematics"][f"cent_{cent_min}_{cent_max}"]["multiplicity"] * mult_cent
         if max_mult < mult_cent:
             max_mult = mult_cent
 
