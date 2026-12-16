@@ -1,0 +1,7 @@
+inputs:
+  cutset: /home/fchinu/Run3/Ds_OO_5TeV/Ratios/cutset_2050.yml
+  ratio_file: Ratios/ds_over_dplus_ratios_pbpb_2050.root
+
+sys_unc_db: Systematics/database_systematics_pbpb.yml
+
+output_name: Ratios/ds_over_dplus_ratios_pbpb_2050_with_syst.root
