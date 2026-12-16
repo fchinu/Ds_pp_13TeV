@@ -3,12 +3,44 @@ import numpy as np
 import yaml
 import ROOT
 
+# database key -> name used for the output objects
+SYST_SOURCES = {
+    "rawyield": "rawy",
+    "bdt_eff": "bdt",
+    "np_frac": "prompt_frac",
+    "pt_shape": "pt_shape",
+}
+
+
+def get_rel_systs_from_db(db, pt_min, pt_max, cent_mins, cent_maxs):
+    """
+    Relative (lower, upper) systematics per source and centrality class from the
+    systematics database. Values are either a number (symmetric) or [low, high].
+    """
+    db_pt_bins = list(zip(db['pt_mins'], db['pt_maxs']))
+    i_pt = db_pt_bins.index((pt_min, pt_max))
+
+    systs = {}
+    for db_name, syst_name in SYST_SOURCES.items():
+        lows, highs = [], []
+        for cent_min, cent_max in zip(cent_mins, cent_maxs):
+            cent_key = f'cent_{cent_min}_{cent_max}'
+            value = db['systematics'][cent_key][db_name][i_pt]
+            low, high = value if isinstance(value, list) else (value, value)
+            lows.append(low)
+            highs.append(high)
+        systs[syst_name] = (lows, highs)
+    return systs
+
+
 def get_cross_sec_with_syst(config_file_name):
     with open(config_file_name, 'r') as f:
         config = yaml.safe_load(f)
     with open(config['inputs']['cutset'], 'r') as f:
         cutset = yaml.safe_load(f)
-    
+    with open(config['sys_unc_db'], 'r', encoding="utf8") as f:
+        db = yaml.safe_load(f)
+
     pt_mins = cutset['pt']['min']
     pt_maxs = cutset['pt']['max']
 
@@ -25,6 +57,13 @@ def get_cross_sec_with_syst(config_file_name):
         cent_mins.pop(idx)
         cent_maxs.pop(idx)
 
+    br_db = db['systematics']['br']
+    ds_low, ds_high = br_db['ds']['low'], br_db['ds']['high']
+    dplus_low, dplus_high = br_db['dplus']['low'], br_db['dplus']['high']
+
+    unc_br_ratio_low_rel = np.sqrt(ds_high**2 + dplus_low**2)
+    unc_br_ratio_high_rel = np.sqrt(ds_low**2 + dplus_high**2)
+
     uncs_low = {}
     uncs_high = {}
     uncs_no_br_low = {}
@@ -39,91 +78,27 @@ def get_cross_sec_with_syst(config_file_name):
             g_ratio = f.Get(f'g_ratio_dndeta_{pt_min*10:.0f}_{pt_max*10:.0f}')
 
         # Get systematics graphs (pt dependent)
+        n_cent = g_ratio.GetN()
+        if (n_cent != len(cent_mins)):
+            raise ValueError(f"Fatal: g_ratio_dndeta_{pt_min*10:.0f}_{pt_max*10:.0f} has {n_cent} points, but the cutset has {len(cent_mins)} centrality classes")
+        rel_systs = get_rel_systs_from_db(db, pt_min, pt_max, cent_mins, cent_maxs)
+
         g_systs_rel_lower = {}
         g_systs_rel_upper = {}
         g_systs_lower = {}
         g_systs_upper = {}
-        for syst_name, file_name in config['inputs']['syst_files'].items():
-
-            with ROOT.TFile.Open(file_name) as f:
-                try:
-                    try:
-                        h_syst = f.Get('assigned_syst')
-                        g_systs_rel_lower[syst_name] = g_ratio.Clone()
-                        g_systs_rel_upper[syst_name] = g_ratio.Clone()
-                        for i_cent in range(g_systs_rel_lower[syst_name].GetN()):
-                            g_systs_rel_lower[syst_name].SetPointY(
-                                i_cent,
-                                h_syst.GetBinContent(h_syst.FindBin((pt_min+pt_max)/2))
-                            )
-                            g_systs_rel_upper[syst_name].SetPointY(
-                                i_cent,
-                                h_syst.GetBinContent(h_syst.FindBin((pt_min+pt_max)/2))
-                            )
-
-                    except:
-                        g_systs_rel_lower[syst_name] = g_ratio.Clone()
-                        g_systs_rel_upper[syst_name] = g_ratio.Clone()
-                        for i_cent in range(g_systs_rel_lower[syst_name].GetN()):
-                            syst_vs_pt = f.Get(f'assigned_syst_{cent_mins[i_cent]}_{cent_maxs[i_cent]}')
-                            g_systs_rel_lower[syst_name].SetPointY(
-                                i_cent,
-                                syst_vs_pt.GetBinContent(syst_vs_pt.FindBin((pt_min+pt_max)/2))
-                            )
-                            g_systs_rel_upper[syst_name].SetPointY(
-                                i_cent,
-                                syst_vs_pt.GetBinContent(syst_vs_pt.FindBin((pt_min+pt_max)/2))
-                            )
-                    g_systs_lower[syst_name] = g_systs_rel_lower[syst_name].Clone()
-                    g_systs_upper[syst_name] = g_systs_rel_upper[syst_name].Clone()
-                    for i_cent in range(g_systs_lower[syst_name].GetN()):
-                        g_systs_lower[syst_name].SetPointY(
-                            i_cent,
-                            g_systs_rel_lower[syst_name].GetPointY(i_cent)*g_ratio.GetPointY(i_cent)
-                        )
-                        g_systs_upper[syst_name].SetPointY(
-                            i_cent,
-                            g_systs_rel_upper[syst_name].GetPointY(i_cent)*g_ratio.GetPointY(i_cent)
-                        )
-                except:
-                    g_systs_rel_lower[syst_name] = g_ratio.Clone()
-                    g_systs_rel_upper[syst_name] = g_ratio.Clone()
-                    for i_cent in range(g_systs_rel_lower[syst_name].GetN()):
-                        syst_vs_pt = f.Get(f'assigned_syst_lower_{cent_mins[i_cent]}_{cent_maxs[i_cent]}')
-                        g_systs_rel_lower[syst_name].SetPointY(
-                            i_cent,
-                            syst_vs_pt.GetBinContent(syst_vs_pt.FindBin((pt_min+pt_max)/2))
-                        )
-                        syst_vs_pt = f.Get(f'assigned_syst_upper_{cent_mins[i_cent]}_{cent_maxs[i_cent]}')
-                        g_systs_rel_upper[syst_name].SetPointY(
-                            i_cent,
-                            syst_vs_pt.GetBinContent(syst_vs_pt.FindBin((pt_min+pt_max)/2))
-                        )
-                    g_systs_lower[syst_name] = g_systs_rel_lower[syst_name].Clone()
-                    g_systs_upper[syst_name] = g_systs_rel_upper[syst_name].Clone()
-                    for i_cent in range(g_systs_lower[syst_name].GetN()):
-                        g_systs_lower[syst_name].SetPointY(
-                            i_cent,
-                            g_systs_rel_lower[syst_name].GetPointY(i_cent)*g_ratio.GetPointY(i_cent)
-                        )
-                        g_systs_upper[syst_name].SetPointY(
-                            i_cent,
-                            g_systs_rel_upper[syst_name].GetPointY(i_cent)*g_ratio.GetPointY(i_cent)
-                        )
+        for syst_name, (lows, highs) in rel_systs.items():
+            g_systs_rel_lower[syst_name] = g_ratio.Clone()
+            g_systs_rel_upper[syst_name] = g_ratio.Clone()
+            g_systs_lower[syst_name] = g_ratio.Clone()
+            g_systs_upper[syst_name] = g_ratio.Clone()
+            for i_cent in range(n_cent):
+                g_systs_rel_lower[syst_name].SetPointY(i_cent, lows[i_cent])
+                g_systs_rel_upper[syst_name].SetPointY(i_cent, highs[i_cent])
+                g_systs_lower[syst_name].SetPointY(i_cent, lows[i_cent]*g_ratio.GetPointY(i_cent))
+                g_systs_upper[syst_name].SetPointY(i_cent, highs[i_cent]*g_ratio.GetPointY(i_cent))
 
         # Get systematics graphs (cent independent)
-        unc_br_ds_low_rel = config["br"][0]["unc_low"] / config["br"][0]["value"]
-        unc_br_ds_high_rel = config["br"][0]["unc_high"] / config["br"][0]["value"]
-        unc_br_dplus_low_rel = config["br"][1]["unc_low"] / config["br"][1]["value"]
-        unc_br_dplus_high_rel = config["br"][1]["unc_high"] / config["br"][1]["value"]
-
-        unc_br_ratio_low_rel = np.sqrt(
-            unc_br_ds_low_rel**2 + unc_br_dplus_high_rel**2
-        )
-        unc_br_ratio_high_rel = np.sqrt(
-            unc_br_ds_high_rel**2 + unc_br_dplus_low_rel**2
-        )
-
         g_systs_rel_lower['br'] = g_ratio.Clone()
         for i_cent in range(g_systs_rel_lower['br'].GetN()):
             g_systs_rel_lower['br'].SetPointY(i_cent, unc_br_ratio_low_rel)
@@ -157,10 +132,10 @@ def get_cross_sec_with_syst(config_file_name):
             unc_lower = 0
             unc_upper = 0
             for syst_name, g_syst in g_systs_rel_lower.items():
-                if "br" not in syst_name:
+                if syst_name != "br":
                     unc_lower += g_syst.GetPointY(i)**2
             for syst_name, g_syst in g_systs_rel_upper.items():
-                if "br" not in syst_name:
+                if syst_name != "br":
                     unc_upper += g_syst.GetPointY(i)**2
 
             g_total_syst_no_br_rel_lower.SetPointY(i, np.sqrt(unc_lower))
@@ -199,7 +174,7 @@ def get_cross_sec_with_syst(config_file_name):
             g_total_syst_no_br_lower.Write(f'g_total_syst_no_br_lower_{pt_min*10:.0f}_{pt_max*10:.0f}')
             g_total_syst_rel_upper.Write(f'g_total_syst_upper_{pt_min*10:.0f}_{pt_max*10:.0f}_rel')
             g_total_syst_rel_lower.Write(f'g_total_syst_lower_{pt_min*10:.0f}_{pt_max*10:.0f}_rel')
-            g_total_syst_no_br_rel_lower.Write(f'g_total_syst_no_br_lower{pt_min*10:.0f}_{pt_max*10:.0f}_rel')
+            g_total_syst_no_br_rel_lower.Write(f'g_total_syst_no_br_lower_{pt_min*10:.0f}_{pt_max*10:.0f}_rel')
             g_total_syst_no_br_rel_upper.Write(f'g_total_syst_no_br_upper_{pt_min*10:.0f}_{pt_max*10:.0f}_rel')
             g_syst.Write(f'g_syst_{pt_min*10:.0f}_{pt_max*10:.0f}')
             g_syst_no_br.Write(f'g_syst_no_br_{pt_min*10:.0f}_{pt_max*10:.0f}')
