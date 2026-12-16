@@ -1,35 +1,35 @@
 inputs:
   cent_0_10: 
-    file: ds_over_dplus_ratios_020_norm.root
+    file: /Users/fgrosa/cernbox/run3analysis/dsoverd/final_results/ds_over_dplus_ratios_pbpb_020.root
     mult_bin: 0
   cent_10_20:
-    file: ds_over_dplus_ratios_020_norm.root
+    file: /Users/fgrosa/cernbox/run3analysis/dsoverd/final_results/ds_over_dplus_ratios_pbpb_020.root
     mult_bin: 1
   cent_20_30: 
-    file: ds_over_dplus_ratios_2050_norm.root
+    file: /Users/fgrosa/cernbox/run3analysis/dsoverd/final_results/ds_over_dplus_ratios_pbpb_2050.root
     mult_bin: 0
   cent_30_40: 
-    file: ds_over_dplus_ratios_2050_norm.root
+    file: /Users/fgrosa/cernbox/run3analysis/dsoverd/final_results/ds_over_dplus_ratios_pbpb_2050.root
     mult_bin: 1
   cent_40_50: 
-    file: ds_over_dplus_ratios_2050_norm.root
+    file: /Users/fgrosa/cernbox/run3analysis/dsoverd/final_results/ds_over_dplus_ratios_pbpb_2050.root
     mult_bin: 2
   cent_50_60: 
-    file: ds_over_dplus_ratios_5090_norm.root
+    file: /Users/fgrosa/cernbox/run3analysis/dsoverd/final_results/ds_over_dplus_ratios_pbpb_5090.root
     mult_bin: 0
   cent_60_70: 
-    file: ds_over_dplus_ratios_5090_norm.root
+    file: /Users/fgrosa/cernbox/run3analysis/dsoverd/final_results/ds_over_dplus_ratios_pbpb_5090.root
     mult_bin: 1
   cent_70_80: 
-    file: ds_over_dplus_ratios_5090_norm.root
+    file: /Users/fgrosa/cernbox/run3analysis/dsoverd/final_results/ds_over_dplus_ratios_pbpb_5090.root
     mult_bin: 2
   cent_80_90: 
-    file: ds_over_dplus_ratios_5090_norm.root
+    file: /Users/fgrosa/cernbox/run3analysis/dsoverd/final_results/ds_over_dplus_ratios_pbpb_5090.root
     mult_bin: 3
 
 br:
   ds_to_phipi_to_kkpi: 0.0225
-  dplus_to_phipi_to_kkpi: 0.00269
+  dplus_to_phipi_to_kkpi: 0.00267
 
 extrap:
   fit:
